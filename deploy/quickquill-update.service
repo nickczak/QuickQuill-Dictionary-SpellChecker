@@ -1,0 +1,13 @@
+[Unit]
+Description=Update QuickQuill from successful main builds
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/quickquill/update.env
+ExecStart=/usr/local/lib/quickquill/update-backend.sh
+TimeoutStartSec=20min
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true

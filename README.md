@@ -334,3 +334,7 @@ _Linking to the Wiktextract project website is also appreciated:_
 ```
 https://kaikki.org/
 ```
+
+## Automatic backend updates
+
+See the [home server setup](deploy/README.md) to deploy passing main builds to Docker Compose.
