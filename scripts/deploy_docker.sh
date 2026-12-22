@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# QuickQuill production deploy script (runs on the VPS, invoked by deploy.yml
+# QuickQuill production deploy script (runs on the production server, invoked by deploy.yml
 # after the Docker images are built and pushed to Docker Hub).
 #
 # Expected environment (passed by the GitHub Actions ssh step):
@@ -9,7 +9,7 @@
 #   DOCKER_IMAGE_BACKEND / _FRONTEND   - Docker Hub image names
 #   DOCKER_USERNAME / DOCKER_PASSWORD  - Docker Hub login (use an access token)
 #
-# The VPS stack is fully Dockerized (backend + nginx containers on host
+# The production server stack is fully Dockerized (backend + nginx containers on host
 # networking). User data stays in the host PostgreSQL instance, which the
 # backend container reaches over localhost. The previous systemd/nginx deploy
 # is stopped and disabled; on failure this script rolls back to the previous
@@ -100,7 +100,7 @@ if ! sudo docker compose version >/dev/null 2>&1; then
              "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
         && sudo chmod +x /usr/lib/docker/cli-plugins/docker-compose)
   sudo docker compose version >/dev/null 2>&1 \
-    || die "docker compose v2 is not available (install the compose plugin on the VPS)"
+    || die "docker compose v2 is not available (install the compose plugin on the production server)"
 fi
 
 # ---------- 1. Docker Hub login (skip if no credentials provided) ----------
@@ -143,7 +143,7 @@ sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" |
 
 # ---------- 3. Dictionary database ----------
 DICT=$(find "$APP_DIR" /var/www /srv /opt /home /root -maxdepth 4 -name 'dictionary.db' 2>/dev/null | head -n1 || true)
-[ -n "$DICT" ] || die "dictionary.db not found on VPS"
+[ -n "$DICT" ] || die "dictionary.db not found on the production server"
 log "Using dictionary: $DICT"
 
 # ---------- 4. Pull the freshly built images FIRST ----------

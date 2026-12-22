@@ -50,6 +50,7 @@ public:
   insertSense(dct::WordId word_id, const std::string &pos, const std::string &definition);
 
   bool isEmpty() const;
+  dct::WordId findWordId(std::string_view word) const;
   bool contains(std::string_view word) const;
   void streamAllWordsAndForms(const WordRecordProcessor &processor) const;
   WordInfo getInfo(dct::WordId word_id) const;

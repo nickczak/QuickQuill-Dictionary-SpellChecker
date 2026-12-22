@@ -1,11 +1,11 @@
-# QuickQuill production stack (used by scripts/deploy_docker.sh on the VPS).
+# QuickQuill production stack (used by scripts/deploy_docker.sh on the production server).
 #
 # Design notes:
 # - network_mode: host — the containers bind host ports directly (backend on
-#   8080, nginx on 80/443). This lets the backend reach the VPS's host
+#   8080, nginx on 80/443). This lets the backend reach host
 #   PostgreSQL over localhost:5432, so existing user data keeps living in the
 #   host database (no data migration and no 5432 port conflict).
-# - Images are built and pushed by the GitHub Actions deploy workflow; the VPS
+# - Images are built and pushed by the GitHub Actions deploy workflow; the production server
 #   only pulls. DOCKER_TAG pins the exact commit that was built.
 # - DB credentials are injected at deploy time from GitHub secrets via the
 #   compose environment (never committed).
