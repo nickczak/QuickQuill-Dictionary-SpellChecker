@@ -17,22 +17,28 @@ namespace
 // TEST_CASE can then build its own Dictionary/WordService on the same data.
 void seedIntegrationDb()
 {
+  static const auto dbPath = test_support::tempDbPath("qq_integration.sqlite");
   static bool seeded = []
   {
-    const auto dbPath = test_support::tempDbPath("qq_integration.sqlite");
     auto db = test_support::makeFreshDb(dbPath);
     test_support::seedWord(db, "lumen", "unit of luminous flux", {"light"});
     test_support::seedWord(db, "glints", "brief flashes of light", {});
     test_support::seedWord(db, "nevermore", "never again", {});
-    Dictionary::clearGlobalCache();
+    auto run = db.insertWord("run", "run", dct::Frequency{10});
+    db.insertSense(run, "verb", "move quickly");
+    REQUIRE(db.insertForm(run, "ran", "past"));
+    REQUIRE(db.insertForm(run, "running", "present participle"));
+    test_support::seedWord(db, "running", "the sport of running");
     return true;
   }();
   (void)seeded;
+  test_support::writeConfigForDb(dbPath);
+  Dictionary::clearGlobalCache();
 }
 
 bool isValidReturnedLemma(const std::string &lemma)
 {
-  const std::vector<std::string> seeds{"lumen", "glints", "nevermore"};
+  const std::vector<std::string> seeds{"lumen", "glints", "nevermore", "run", "running"};
   return std::find(seeds.begin(), seeds.end(), lemma) != seeds.end();
 }
 } // end namespace
@@ -54,6 +60,24 @@ TEST_CASE("WordService::search", "[integration][api]")
     CHECK((json["lemma"] == "lumen"));
     CHECK((json["senses"].size() == 1));
     CHECK((json["senses"][0]["definition"] == "unit of luminous flux"));
+  }
+
+  SECTION("uses the exact entry even when it is also an inflected form")
+  {
+    auto res = service.search("Running");
+    REQUIRE(res.status == 200);
+    auto json = nlohmann::json::parse(res.body);
+    CHECK(json["display_lemma"] == "running");
+    CHECK(json["senses"][0]["definition"] == "the sport of running");
+  }
+
+  SECTION("does not substitute a base word for a form without its own entry")
+  {
+    auto res = service.search("ran");
+    REQUIRE(res.status == 404);
+    auto json = nlohmann::json::parse(res.body);
+    CHECK(json["query"] == "ran");
+    CHECK_FALSE(json.contains("lemma"));
   }
 
   SECTION("returns 404 with suggestion when missing")

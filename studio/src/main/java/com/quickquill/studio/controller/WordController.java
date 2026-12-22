@@ -20,7 +20,7 @@ public class WordController {
   }
 
   /**
-   * Liveness probe for Render. Returns 200 unconditionally (it must not depend on dictionary
+   * Backend liveness probe. Returns 200 unconditionally (it must not depend on dictionary
    * contents, which are empty in the committed sample DB).
    */
   @GetMapping("/health")

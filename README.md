@@ -3,7 +3,6 @@
 <h4 align="center">A Quick Lookup Dictionary at your service.</h4>
 <p align="center">
   <a href="https://github.com/nickczak/QuickQuill-Dictionary-SpellChecker/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nickczak/QuickQuill-Dictionary-SpellChecker/ci.yml?label=Build%20%26%20Test&logo=github" alt="Build & Test"></a>
-  <a href="https://github.com/nickczak/QuickQuill-Dictionary-SpellChecker/actions/workflows/render-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/nickczak/QuickQuill-Dictionary-SpellChecker/render-deploy.yml?label=Backend%20Deploy&logo=render" alt="Backend Deploy"></a>
   <a href="https://github.com/nickczak/QuickQuill-Dictionary-SpellChecker/actions/workflows/vercel-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/nickczak/QuickQuill-Dictionary-SpellChecker/vercel-deploy.yml?label=Frontend%20Deploy&logo=vercel" alt="Frontend Deploy"></a>
   <a href="https://github.com/nickczak/QuickQuill-Dictionary-SpellChecker/releases"><img src="https://img.shields.io/github/v/release/nickczak/QuickQuill-Dictionary-SpellChecker?color=purple&cachebust=1" alt="Release">
   <a href="https://quickquill.ink"><img src="https://img.shields.io/badge/website-quickquill.ink-black" alt="Website"></a>
@@ -26,7 +25,7 @@ QuickQuill is a full-stack dictionary and spell-check application. The core engi
     - Examples
     - Forms/inflections and etymology
 
-> **Note:** The production Docker image downloads and verifies Kaikki's compressed English Wiktextract export, then builds the SQLite dictionary into the Render image. The full database supports **over 1.28 million words** at the same speed — see the [analytics](#analytics) section below. The only words cut are obscure, obsolete word forms (rare plurals, scientific jargon, archaic inflections, etc.) — no common English vocabulary was removed.
+> The self-hosted backend builds its SQLite dictionary from a verified Kaikki export. The full dictionary contains over 1.28 million words. See the [analytics](#analytics) section for performance results.
 
 <p align="center"><img src="showcase-desktop.gif" alt="QuickQuill Showcase" width=800></p>
 
@@ -50,7 +49,7 @@ Import complete:
   - BCrypt password hashing with session token management
   - Angular 21 frontend with RxJS debounced search streams
   - In-memory LRU caching with thread-safe access
-  - Backend Dockerized for Render; Angular frontend served from Vercel
+  - Self-hosted Docker backend; Angular frontend served from Vercel
   - Catch2 for C++ tests
 
 > The C++ engine is compiled into `libquickquill_engine.so` with a flat C ABI (`extern "C"`). Spring Boot calls it through Panama FFM — no JNI or C glue code needed.
@@ -82,7 +81,7 @@ Then place `dictionary.db` in the project root.
   - **Database:** PostgreSQL 16 (user data), SQLite (dictionary)
   - **Frontend:** Angular 21, RxJS, TypeScript
   - **Tests:** Catch2 (C++), JUnit (Java)
-  - **Deploy:** Render (backend), Vercel (frontend) 
+  - **Deploy:** Home server (backend), Vercel (frontend)
 
 ### Project Layout
 ```
@@ -138,9 +137,9 @@ docker compose up -d postgres
 
 This creates the `quickquill` database and user automatically.
 
-For production Postgres on Neon with the backend on Render, follow
+For production Postgres on Neon with a self-hosted backend, follow
 [the migration and connection guide](docs/neon-migration.md). It covers copying
-existing users and documents, updating Render's environment variables, and
+existing users and documents, updating the backend environment variables, and
 verifying the switch. The SQLite dictionary remains in the backend image.
 
 ### Code Formatting (Pre-commit Hook)

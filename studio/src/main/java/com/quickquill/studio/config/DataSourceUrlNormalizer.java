@@ -11,14 +11,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.MapPropertySource;
 
 /**
- * Rewrites a Render database connection string (postgres://...) into a JDBC URL
+ * Rewrites a PostgreSQL database connection string (postgres://...) into a JDBC URL
  * (jdbc:postgresql://...) before Spring creates the DataSource.
- *
- * <p>Render's fromDatabase connectionString uses the libpq postgres:// scheme, which Hikari rejects
- * ("'url' must start with \"jdbc\"") and whose embedded credentials the JDBC driver cannot parse.
- * This rewrites the resolved spring.datasource.url into a plain jdbc:postgresql://host:port/db URL
- * (credentials come from spring.datasource.username/password), no matter whether it came from the
- * blueprint's per-part env vars (already JDBC) or from a stale raw connection string.
+ * Credentials are supplied separately through the datasource configuration.
  */
 @Configuration
 public class DataSourceUrlNormalizer implements EnvironmentAware, BeanFactoryPostProcessor {
@@ -69,8 +64,7 @@ public class DataSourceUrlNormalizer implements EnvironmentAware, BeanFactoryPos
       authority = rest.substring(0, slash);
       path = rest.substring(slash);
     }
-    // Render's internal connection string is a bare dpg-...-a hostname with no
-    // port; make the default port explicit so the driver parses it cleanly.
+    // Use the default PostgreSQL port when the URL omits it.
     if (!authority.contains(":")) {
       authority = authority + ":5432";
     }

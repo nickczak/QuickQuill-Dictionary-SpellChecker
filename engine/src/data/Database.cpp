@@ -380,16 +380,21 @@ bool Database::isEmpty() const
 
 bool Database::contains(std::string_view word) const
 {
+  return findWordId(word).value != dct::g_defaultId;
+}
+
+dct::WordId Database::findWordId(std::string_view word) const
+{
   if (isEmpty())
   {
-    return false;
+    return dct::WordId{dct::g_defaultId};
   }
 
   sqlite3_stmt *stmt = nullptr;
-  const char *sql{"SELECT 1 FROM words WHERE lemma = ? LIMIT 1;"};
+  const char *sql{"SELECT id FROM words WHERE lemma = ? LIMIT 1;"};
   if (sqlite3_prepare_v2(m_db.get(), sql, -1, &stmt, nullptr) != SQLITE_OK)
   {
-    return false;
+    return dct::WordId{dct::g_defaultId};
   }
 
   if (sqlite3_bind_text(stmt, 1, word.data(), static_cast<int>(word.size()), SQLITE_TRANSIENT) !=
@@ -399,16 +404,20 @@ bool Database::contains(std::string_view word) const
     {
       sqlite3_finalize(stmt);
     }
-    return false;
+    return dct::WordId{dct::g_defaultId};
   }
 
-  bool exists = (sqlite3_step(stmt) == SQLITE_ROW);
+  dct::WordId id{dct::g_defaultId};
+  if (sqlite3_step(stmt) == SQLITE_ROW)
+  {
+    id.value = sqlite3_column_int(stmt, 0);
+  }
 
   if (stmt)
   {
     sqlite3_finalize(stmt);
   }
-  return exists;
+  return id;
 }
 
 void Database::clearDB()

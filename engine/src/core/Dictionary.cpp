@@ -117,7 +117,7 @@ WordInfo Dictionary::getWordInfo(std::string_view word) const
     return info;
   }
 
-  dct::WordId id = m_trie.getWordId(clean);
+  const auto id = db().findWordId(clean);
   if (id.value == dct::g_defaultId)
   {
     return info;
